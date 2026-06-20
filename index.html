@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPI — Algoritma &amp; Pemrograman | Fase E Kelas X</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#534AB7;--purple-l:#EEEDFE;--purple-d:#3C3489;
+  --teal:#0F6E56;--teal-l:#E1F5EE;--teal-d:#085041;
+  --amber:#854F0B;--amber-l:#FAEEDA;--amber-d:#633806;
+  --coral:#993C1D;--coral-l:#FAECE7;--coral-d:#712B13;
+  --blue:#185FA5;--blue-l:#E6F1FB;--blue-d:#0C447C;
+  --green:#3B6D11;--green-l:#EAF3DE;--green-d:#27500A;
+  --gray-l:#F1EFE8;--gray-m:#B4B2A9;--gray-d:#444441;
+  --text:#1a1a18;--text2:#5F5E5A;--text3:#888780;
+  --bg:#fff;--bg2:#F8F7F4;--bg3:#F1EFE8;
+  --border:rgba(0,0,0,.12);--border2:rgba(0,0,0,.08);
+  --radius:10px;--radius-lg:14px;
+}
+html,body{width:100%;height:100%;background:#1a1a2e;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif}
+
+.stage-wrap{width:100%;max-width:1280px;aspect-ratio:16/9;position:relative}
+.stage{width:100%;height:100%;background:var(--bg);border-radius:16px;overflow:hidden;display:grid;grid-template-rows:56px 1fr 52px}
+
+/* ── Header ── */
+.hdr{background:var(--purple);display:flex;align-items:center;padding:0 24px;gap:16px}
+.hdr-logo{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+.hdr-logo svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hdr-title{color:#fff;font-size:14px;font-weight:600;flex:1}
+.hdr-meta{font-size:11px;color:rgba(255,255,255,.65)}
+.progress-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border-radius:20px;padding:4px 12px}
+.progress-pill span{font-size:11px;color:#fff;white-space:nowrap}
+.progress-dots{display:flex;gap:4px}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s}
+.dot.active{background:#fff}
+.dot.done{background:rgba(255,255,255,.6)}
+
+/* ── Main area ── */
+.main{display:grid;grid-template-columns:200px 1fr;overflow:hidden}
+
+/* ── Sidebar ── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border2);display:flex;flex-direction:column;padding:16px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;transition:background .15s;border-left:3px solid transparent}
+.nav-item:hover{background:var(--bg3)}
+.nav-item.active{background:var(--purple-l);border-left-color:var(--purple)}
+.nav-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.nav-label{font-size:12px;font-weight:500;color:var(--text2)}
+.nav-item.active .nav-label{color:var(--purple-d)}
+.nav-item.active .nav-icon{background:var(--purple);color:#fff}
+.nav-item:not(.active) .nav-icon{background:var(--bg3);color:var(--text3)}
+.nav-divider{height:1px;background:var(--border2);margin:8px 16px}
+
+/* ── Content ── */
+.content{overflow-y:auto;padding:0}
+.slide{display:none;height:100%;padding:24px 28px;overflow-y:auto}
+.slide.active{display:block}
+
+/* Typography */
+.slide-eyebrow{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--purple);margin-bottom:6px}
+.slide-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.3}
+.slide-sub{font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+
+/* Cards */
+.card{background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:12px}
+.card-sm{background:var(--bg2);border-radius:var(--radius);padding:10px 14px}
+
+/* Grid layouts */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.bp{background:var(--purple-l);color:var(--purple-d)}
+.bt{background:var(--teal-l);color:var(--teal-d)}
+.ba{background:var(--amber-l);color:var(--amber-d)}
+.bc{background:var(--coral-l);color:var(--coral-d)}
+.bb{background:var(--blue-l);color:var(--blue-d)}
+.bg_{background:var(--green-l);color:var(--green-d)}
+
+/* Code */
+.code{background:#1e1e2e;border-radius:var(--radius);padding:12px 14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:12px;line-height:1.7;color:#cdd6f4;overflow-x:auto;margin:8px 0}
+.kw{color:#cba6f7}.fn{color:#89dceb}.str{color:#a6e3a1}.cm{color:#6c7086}.num{color:#fab387}.op{color:#89b4fa}
+
+/* Steps */
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.step-n{width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-body h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:1px}
+.step-body p{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* Structure blocks */
+.struct-block{border-radius:var(--radius);padding:10px 14px;border-left:3px solid}
+.struct-seq{background:var(--purple-l);border-color:var(--purple)}
+.struct-sel{background:var(--amber-l);border-color:var(--amber)}
+.struct-rep{background:var(--teal-l);border-color:var(--teal)}
+.struct-block h4{font-size:12px;font-weight:700;margin-bottom:2px}
+.struct-block p{font-size:11px;line-height:1.5}
+.struct-seq h4{color:var(--purple-d)}.struct-seq p{color:var(--purple)}
+.struct-sel h4{color:var(--amber-d)}.struct-sel p{color:var(--amber)}
+.struct-rep h4{color:var(--teal-d)}.struct-rep p{color:var(--teal)}
+
+/* Flowchart */
+.fc{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fc-oval{padding:6px 22px;border-radius:28px;font-size:12px;font-weight:600;text-align:center}
+.fc-rect{padding:8px 20px;border-radius:6px;font-size:12px;font-weight:500;text-align:center;min-width:160px}
+.fc-io{padding:8px 20px;font-size:12px;font-weight:500;text-align:center;min-width:160px;clip-path:polygon(7% 0%,100% 0%,93% 100%,0% 100%)}
+.fc-dia{width:120px;height:50px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;margin:4px 0}
+.fc-dia-inner{transform:rotate(-45deg);font-size:11px;font-weight:600;white-space:nowrap}
+.fc-arr{width:1.5px;height:16px;background:var(--border)}
+.fc-yes-no{display:flex;gap:60px;align-items:flex-start;margin-top:2px}
+.fc-branch{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fc-side-lbl{font-size:10px;color:var(--text3);margin-bottom:2px}
+.fc-start{background:var(--purple-l);border:1.5px solid var(--purple);color:var(--purple-d)}
+.fc-end{background:var(--teal-l);border:1.5px solid var(--teal);color:var(--teal-d)}
+.fc-proc{background:var(--bg2);border:1px solid var(--border);color:var(--text)}
+.fc-io-style{background:var(--blue-l);color:var(--blue-d)}
+.fc-dec{background:var(--amber-l);border:1.5px solid var(--amber)}
+
+/* Sort viz */
+.bars{display:flex;gap:6px;align-items:flex-end;height:110px;padding:8px 0}
+.bar{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;background:#AFA9EC;transition:height .35s,background .25s}
+.bar-lbl{font-size:11px;color:var(--text2);font-weight:500}
+.sort-btn-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.sort-btn{padding:5px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:12px;font-family:inherit}
+.sort-btn:disabled{opacity:.4;cursor:default}
+.sort-btn.primary{background:var(--purple-l);border-color:var(--purple);color:var(--purple-d);font-weight:600}
+.sort-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+
+/* Quiz */
+.quiz-q{font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:7px}
+.quiz-opt{padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);cursor:pointer;font-size:12px;color:var(--text);text-align:left;font-family:inherit;transition:all .15s;line-height:1.4}
+.quiz-opt:hover:not(:disabled){background:var(--purple-l);border-color:var(--purple)}
+.quiz-opt.correct{background:var(--teal-l);border-color:var(--teal);color:var(--teal-d)}
+.quiz-opt.wrong{background:var(--coral-l);border-color:var(--coral);color:var(--coral-d)}
+.quiz-fb{font-size:12px;margin-top:8px;min-height:16px;line-height:1.5;font-weight:500}
+.quiz-prog{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.quiz-prog-bar{flex:1;height:4px;background:var(--bg3);border-radius:4px;margin:0 12px;overflow:hidden}
+.quiz-prog-fill{height:100%;background:var(--purple);border-radius:4px;transition:width .3s}
+.score-big{font-size:40px;font-weight:800;color:var(--purple);text-align:center;margin:12px 0 4px}
+.score-sub{font-size:13px;color:var(--text2);text-align:center;margin-bottom:16px}
+
+/* Footer */
+.ftr{background:var(--bg2);border-top:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.ftr-info{font-size:11px;color:var(--text3)}
+.ftr-btns{display:flex;gap:8px}
+.ftr-btn{padding:6px 18px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:12px;font-family:inherit;display:flex;align-items:center;gap:5px;transition:background .15s}
+.ftr-btn:hover{background:var(--bg3)}
+.ftr-btn.next{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:600}
+.ftr-btn.next:hover{background:var(--purple-d)}
+
+/* Pseudocode table */
+.pseudo{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border2)}
+.pseudo-row{display:flex;gap:0;border-bottom:1px solid var(--border2)}
+.pseudo-row:last-child{border-bottom:none}
+.pseudo-num{width:32px;background:var(--bg3);color:var(--text3);font-size:11px;font-family:monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pseudo-code{padding:5px 12px;font-family:monospace;font-size:12px;color:var(--text);line-height:1.5}
+
+/* TP overview */
+.tp-card{border-radius:var(--radius);padding:8px 12px;border-left:3px solid;margin-bottom:7px}
+.tp1{background:var(--purple-l);border-color:var(--purple)}.tp1 h4{color:var(--purple-d)}.tp1 p{color:var(--purple)}
+.tp2{background:var(--blue-l);border-color:var(--blue)}.tp2 h4{color:var(--blue-d)}.tp2 p{color:var(--blue)}
+.tp3{background:var(--coral-l);border-color:var(--coral)}.tp3 h4{color:var(--coral-d)}.tp3 p{color:var(--coral)}
+.tp4{background:var(--amber-l);border-color:var(--amber)}.tp4 h4{color:var(--amber-d)}.tp4 p{color:var(--amber)}
+.tp5{background:var(--teal-l);border-color:var(--teal)}.tp5 h4{color:var(--teal-d)}.tp5 p{color:var(--teal)}
+.tp-card h4{font-size:12px;font-weight:700;margin-bottom:1px}
+.tp-card p{font-size:11px;line-height:1.4}
+
+@media (max-width:800px){
+  .main{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .stage{border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+<div class="stage">
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+  </div>
+  <div class="hdr-title">Algoritma &amp; Pemrograman</div>
+  <div class="hdr-meta">Koding &amp; KA · Fase E Kelas X SMA</div>
+  <div class="progress-pill">
+    <span id="prog-label">1 / 6</span>
+    <div class="progress-dots" id="prog-dots"></div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-item active" onclick="goSlide(0)" id="nav-0">
+      <div class="nav-icon">📋</div>
+      <div class="nav-label">Tujuan Belajar</div>
+    </div>
+    <div class="nav-item" onclick="goSlide(1)" id="nav-1">
+      <div class="nav-icon">💡</div>
+      <div class="nav-label">Konsep Algoritma</div>
+    </div>
+    <div class="nav-item" onclick="goSlide(2)" id="nav-2">
+      <div class="nav-icon">🔀</div>
+      <div class="nav-label">Flowchart</div>
+    </div>
+    <div class="nav-item" onclick="goSlide(3)" id="nav-3">
+      <div class="nav-icon">🐍</div>
+      <div class="nav-label">Kode Python</div>
+    </div>
+    <div class="nav-item" onclick="goSlide(4)" id="nav-4">
+      <div class="nav-icon">▶</div>
+      <div class="nav-label">Simulasi Sorting</div>
+    </div>
+    <div class="nav-item" onclick="goSlide(5)" id="nav-5">
+      <div class="nav-icon">✏</div>
+      <div class="nav-label">Kuis Interaktif</div>
+    </div>
+  </nav>
+
+  <!-- SLIDES -->
+  <div class="content">
+
+    <!-- SLIDE 0: TUJUAN PEMBELAJARAN -->
+    <div class="slide active" id="slide-0">
+      <div class="slide-eyebrow">Pendahuluan</div>
+      <div class="slide-title">Tujuan pembelajaran</div>
+      <div class="slide-sub">Setelah mempelajari materi ini, peserta didik mampu memahami algoritma secara mendalam dan menerapkannya dalam program komputer.</div>
+
+      <div class="tp-card tp1"><h4>TP 1 · Berpikir komputasional</h4><p>Mengidentifikasi masalah, dekomposisi, pola, dan abstraksi dalam konteks nyata</p></div>
+      <div class="tp-card tp2"><h4>TP 2 · Konsep dan ciri-ciri algoritma</h4><p>Memahami definisi, ciri, dan tiga struktur dasar algoritma</p></div>
+      <div class="tp-card tp3"><h4>TP 3 · Representasi algoritma</h4><p>Merancang algoritma melalui pseudocode dan flowchart secara tepat</p></div>
+      <div class="tp-card tp4"><h4>TP 4 · Implementasi dalam Python</h4><p>Menerjemahkan algoritma ke dalam program Python yang berjalan</p></div>
+      <div class="tp-card tp5"><h4>TP 5 · Evaluasi dan optimasi</h4><p>Membandingkan algoritma, melakukan debugging, dan menilai efisiensinya</p></div>
+
+      <div class="card" style="background:var(--purple-l);border-color:var(--purple)">
+        <div style="font-size:12px;font-weight:700;color:var(--purple-d);margin-bottom:4px">Metode Pembelajaran</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge bp">Eksplorasi Konsep</span>
+          <span class="badge ba">Visualisasi Flowchart</span>
+          <span class="badge bt">Simulasi Interaktif</span>
+          <span class="badge bc">Latihan Koding</span>
+          <span class="badge bb">Kuis Formatif</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: KONSEP ALGORITMA -->
+    <div class="slide" id="slide-1">
+      <div class="slide-eyebrow">Materi 1</div>
+      <div class="slide-title">Apa itu algoritma?</div>
+      <div class="slide-sub">Algoritma adalah <strong>langkah-langkah terurut, terbatas, dan jelas</strong> untuk menyelesaikan suatu masalah — ibarat resep masakan yang harus diikuti langkah demi langkah.</div>
+
+      <div class="g2" style="margin-bottom:12px">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">5 ciri algoritma yang baik</div>
+          <div class="step"><div class="step-n">1</div><div class="step-body"><h4>Input</h4><p>Memiliki nol atau lebih data masukan yang terdefinisi</p></div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-body"><h4>Output</h4><p>Menghasilkan minimal satu keluaran sebagai solusi</p></div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-body"><h4>Definitif</h4><p>Setiap langkah jelas, tidak ambigu</p></div></div>
+          <div class="step"><div class="step-n">4</div><div class="step-body"><h4>Terbatas (Finite)</h4><p>Harus berhenti setelah sejumlah langkah terbatas</p></div></div>
+          <div class="step"><div class="step-n">5</div><div class="step-body"><h4>Efektif</h4><p>Setiap langkah menghasilkan kemajuan nyata</p></div></div>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">Tiga struktur dasar</div>
+          <div class="struct-block struct-seq" style="margin-bottom:8px">
+            <h4>Sequence — Urutan</h4>
+            <p>Langkah dijalankan satu per satu dari atas ke bawah<br>Contoh: hitung luas = panjang × lebar</p>
+          </div>
+          <div class="struct-block struct-sel" style="margin-bottom:8px">
+            <h4>Selection — Percabangan</h4>
+            <p>Pilih jalur berdasarkan kondisi benar/salah<br>Contoh: jika nilai ≥ 75 maka LULUS</p>
+          </div>
+          <div class="struct-block struct-rep">
+            <h4>Repetition — Pengulangan</h4>
+            <p>Ulangi blok kode selama kondisi terpenuhi<br>Contoh: cetak angka 1 sampai 10</p>
+          </div>
+
+          <div class="card" style="margin-top:10px;padding:10px 14px">
+            <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px">Contoh algoritma sehari-hari</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="badge bp">Resep masakan</span>
+              <span class="badge bt">Jalur ke sekolah</span>
+              <span class="badge ba">Antrian ATM</span>
+              <span class="badge bc">Login akun</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: FLOWCHART -->
+    <div class="slide" id="slide-2">
+      <div class="slide-eyebrow">Materi 2</div>
+      <div class="slide-title">Flowchart &amp; pseudocode</div>
+      <div class="slide-sub">Flowchart adalah cara visual menggambarkan alur algoritma. Contoh: menentukan bilangan ganjil atau genap.</div>
+
+      <div class="g2">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px">Simbol standar flowchart</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:44px;height:20px;border-radius:12px;background:var(--purple-l);border:1.5px solid var(--purple);flex-shrink:0"></div>
+              <span style="font-size:11px;color:var(--text2)">Oval → Mulai / Selesai</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:44px;height:20px;border-radius:4px;background:var(--bg2);border:1px solid var(--border);flex-shrink:0"></div>
+              <span style="font-size:11px;color:var(--text2)">Persegi → Proses</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:44px;height:20px;background:var(--blue-l);border:1px solid var(--blue);clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);flex-shrink:0"></div>
+              <span style="font-size:11px;color:var(--text2)">Jajaran genjang → Input/Output</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:20px;height:20px;transform:rotate(45deg);background:var(--amber-l);border:1.5px solid var(--amber);flex-shrink:0;margin-left:12px"></div>
+              <span style="font-size:11px;color:var(--text2)">Belah ketupat → Keputusan</span>
+            </div>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">Pseudocode</div>
+          <div class="pseudo">
+            <div class="pseudo-row"><div class="pseudo-num">1</div><div class="pseudo-code"><span class="kw">MULAI</span></div></div>
+            <div class="pseudo-row"><div class="pseudo-num">2</div><div class="pseudo-code"><span class="kw">INPUT</span> N</div></div>
+            <div class="pseudo-row"><div class="pseudo-num">3</div><div class="pseudo-code"><span class="kw">JIKA</span> N <span class="op">MOD</span> <span class="num">2</span> = <span class="num">0</span> <span class="kw">MAKA</span></div></div>
+            <div class="pseudo-row"><div class="pseudo-num">4</div><div class="pseudo-code" style="padding-left:28px"><span class="kw">OUTPUT</span> <span class="str">"Genap"</span></div></div>
+            <div class="pseudo-row"><div class="pseudo-num">5</div><div class="pseudo-code"><span class="kw">LAIN</span></div></div>
+            <div class="pseudo-row"><div class="pseudo-num">6</div><div class="pseudo-code" style="padding-left:28px"><span class="kw">OUTPUT</span> <span class="str">"Ganjil"</span></div></div>
+            <div class="pseudo-row"><div class="pseudo-num">7</div><div class="pseudo-code"><span class="kw">AKHIR JIKA</span></div></div>
+            <div class="pseudo-row"><div class="pseudo-num">8</div><div class="pseudo-code"><span class="kw">SELESAI</span></div></div>
+          </div>
+        </div>
+
+        <div class="fc" style="padding-top:4px">
+          <div class="fc-oval fc-start">Mulai</div>
+          <div class="fc-arr"></div>
+          <div class="fc-io fc-io-style">Input bilangan N</div>
+          <div class="fc-arr"></div>
+          <div class="fc-dia" style="background:var(--amber-l);border:1.5px solid var(--amber)">
+            <div class="fc-dia-inner" style="color:var(--amber-d)">N mod 2 = 0?</div>
+          </div>
+          <div class="fc-yes-no">
+            <div class="fc-branch">
+              <div class="fc-side-lbl">Ya</div>
+              <div class="fc-arr"></div>
+              <div class="fc-rect" style="background:var(--teal-l);border:1px solid var(--teal);color:var(--teal-d);font-size:11px;padding:6px 14px">Output "Genap"</div>
+            </div>
+            <div class="fc-branch">
+              <div class="fc-side-lbl">Tidak</div>
+              <div class="fc-arr"></div>
+              <div class="fc-rect" style="background:var(--coral-l);border:1px solid var(--coral);color:var(--coral-d);font-size:11px;padding:6px 14px">Output "Ganjil"</div>
+            </div>
+          </div>
+          <div class="fc-arr" style="margin-top:4px"></div>
+          <div class="fc-oval fc-end">Selesai</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: KODE PYTHON -->
+    <div class="slide" id="slide-3">
+      <div class="slide-eyebrow">Materi 3</div>
+      <div class="slide-title">Implementasi Python</div>
+      <div class="slide-sub">Tiga program Python yang masing-masing mewakili satu struktur dasar algoritma.</div>
+
+      <div class="g3">
+        <div>
+          <span class="badge bp" style="margin-bottom:6px;display:inline-block">Sequence</span>
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px">Luas persegi panjang</div>
+          <div class="code"><span class="cm"># Urutan langkah berurutan</span>
+p = <span class="fn">int</span>(<span class="fn">input</span>(
+  <span class="str">"Panjang: "</span>))
+l = <span class="fn">int</span>(<span class="fn">input</span>(
+  <span class="str">"Lebar: "</span>))
+luas = p * l
+<span class="fn">print</span>(<span class="str">f"Luas={luas}"</span>)</div>
+          <div class="card-sm" style="font-size:11px;color:var(--text2);line-height:1.5">Setiap baris dijalankan satu per satu dari atas ke bawah tanpa percabangan.</div>
+        </div>
+
+        <div>
+          <span class="badge ba" style="margin-bottom:6px;display:inline-block">Selection</span>
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px">Predikat nilai ujian</div>
+          <div class="code"><span class="cm"># Percabangan if-elif-else</span>
+n = <span class="fn">int</span>(<span class="fn">input</span>(
+  <span class="str">"Nilai: "</span>))
+<span class="kw">if</span> n >= <span class="num">90</span>:
+  <span class="fn">print</span>(<span class="str">"A - Sangat Baik"</span>)
+<span class="kw">elif</span> n >= <span class="num">75</span>:
+  <span class="fn">print</span>(<span class="str">"B - Baik"</span>)
+<span class="kw">elif</span> n >= <span class="num">60</span>:
+  <span class="fn">print</span>(<span class="str">"C - Cukup"</span>)
+<span class="kw">else</span>:
+  <span class="fn">print</span>(<span class="str">"D - Remedial"</span>)</div>
+        </div>
+
+        <div>
+          <span class="badge bt" style="margin-bottom:6px;display:inline-block">Repetition</span>
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px">Jumlah 1 sampai N</div>
+          <div class="code"><span class="cm"># Pengulangan for loop</span>
+N = <span class="fn">int</span>(<span class="fn">input</span>(
+  <span class="str">"Batas N: "</span>))
+total = <span class="num">0</span>
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(
+      <span class="num">1</span>, N+<span class="num">1</span>):
+  total += i
+
+<span class="fn">print</span>(<span class="str">f"Σ={total}"</span>)</div>
+          <div class="card-sm" style="font-size:11px;color:var(--text2);line-height:1.5;margin-top:4px">Blok kode diulang N kali, nilai i bertambah 1 setiap iterasi.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px">
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px">Fungsi dalam Python — modularisasi kode</div>
+        <div class="code" style="margin:0"><span class="kw">def</span> <span class="fn">hitung_rata</span>(data):
+    <span class="kw">return</span> <span class="fn">sum</span>(data) / <span class="fn">len</span>(data)
+
+nilai = [<span class="num">80</span>, <span class="num">90</span>, <span class="num">75</span>, <span class="num">85</span>]
+<span class="fn">print</span>(<span class="str">f"Rata-rata: {<span class="fn">hitung_rata</span>(nilai)}"</span>)</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: SIMULASI BUBBLE SORT -->
+    <div class="slide" id="slide-4">
+      <div class="slide-eyebrow">Simulasi Interaktif</div>
+      <div class="slide-title">Bubble Sort — visualisasi langkah demi langkah</div>
+      <div class="slide-sub">Tekan <strong>Langkah</strong> untuk maju satu perbandingan, atau <strong>Otomatis</strong> untuk menjalankan seluruh proses.</div>
+
+      <div class="g2">
+        <div>
+          <div class="sort-btn-row">
+            <button class="sort-btn" onclick="resetSort()">↺ Reset</button>
+            <button class="sort-btn primary" id="btn-step" onclick="stepSort()">▶ Langkah</button>
+            <button class="sort-btn" id="btn-auto" onclick="autoSort()">⚡ Otomatis</button>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="sort-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#AFA9EC"></div>Normal</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#EF9F27"></div>Dibandingkan</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#5DCAA5"></div>Sudah urut</div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text2);min-height:36px;line-height:1.5" id="sort-info">Tekan Langkah untuk mulai.</div>
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <div class="card-sm" style="flex:1;text-align:center">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:2px">Perbandingan</div>
+              <div style="font-size:18px;font-weight:700;color:var(--purple)" id="cmp-count">0</div>
+            </div>
+            <div class="card-sm" style="flex:1;text-align:center">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:2px">Penukaran</div>
+              <div style="font-size:18px;font-weight:700;color:var(--teal)" id="swap-count">0</div>
+            </div>
+            <div class="card-sm" style="flex:1;text-align:center">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:2px">Pass ke-</div>
+              <div style="font-size:18px;font-weight:700;color:var(--amber)" id="pass-count">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">Kode Bubble Sort</div>
+          <div class="code"><span class="kw">def</span> <span class="fn">bubble_sort</span>(arr):
+    n = <span class="fn">len</span>(arr)
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(
+              <span class="num">0</span>, n-i-<span class="num">1</span>):
+            <span class="kw">if</span> arr[j] > arr[j+<span class="num">1</span>]:
+                arr[j], arr[j+<span class="num">1</span>] \
+                  = arr[j+<span class="num">1</span>], arr[j]
+    <span class="kw">return</span> arr</div>
+
+          <div class="card" style="margin-top:10px">
+            <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px">Kompleksitas waktu</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+              <div class="card-sm"><div style="font-size:10px;color:var(--text3)">Terbaik</div><div style="font-size:13px;font-weight:700;color:var(--green-d)">O(n)</div></div>
+              <div class="card-sm"><div style="font-size:10px;color:var(--text3)">Rata-rata</div><div style="font-size:13px;font-weight:700;color:var(--amber-d)">O(n²)</div></div>
+              <div class="card-sm"><div style="font-size:10px;color:var(--text3)">Terburuk</div><div style="font-size:13px;font-weight:700;color:var(--coral-d)">O(n²)</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: KUIS -->
+    <div class="slide" id="slide-5">
+      <div class="slide-eyebrow">Evaluasi Formatif</div>
+      <div class="slide-title">Kuis interaktif</div>
+      <div class="slide-sub">Jawab setiap pertanyaan untuk menguji pemahamanmu. Feedback langsung diberikan setelah memilih jawaban.</div>
+
+      <div class="g2">
+        <div>
+          <div class="quiz-prog">
+            <span style="font-size:11px;color:var(--text3)" id="q-label">Soal 1 / 5</span>
+            <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="q-bar" style="width:20%"></div></div>
+            <span style="font-size:11px;font-weight:700;color:var(--purple)" id="q-score">0 poin</span>
+          </div>
+          <div id="quiz-area"></div>
+        </div>
+        <div id="quiz-right-panel">
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">Papan skor</div>
+          <div style="display:flex;flex-direction:column;gap:6px" id="score-board"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<footer class="ftr">
+  <span class="ftr-info" id="slide-hint">Slide 1 dari 6 — Tujuan Pembelajaran</span>
+  <div class="ftr-btns">
+    <button class="ftr-btn" onclick="prevSlide()">← Sebelumnya</button>
+    <button class="ftr-btn next" onclick="nextSlide()">Selanjutnya →</button>
+  </div>
+</footer>
+
+</div><!-- /stage -->
+</div><!-- /stage-wrap -->
+
+<script>
+const SLIDE_NAMES=['Tujuan Pembelajaran','Konsep Algoritma','Flowchart & Pseudocode','Kode Python','Simulasi Sorting','Kuis Interaktif'];
+const TOTAL=6;
+let cur=0;
+
+function goSlide(n){
+  document.getElementById('slide-'+cur).classList.remove('active');
+  document.getElementById('nav-'+cur).classList.remove('active');
+  cur=n;
+  document.getElementById('slide-'+cur).classList.add('active');
+  document.getElementById('nav-'+cur).classList.add('active');
+  updateNav();
+  if(n===4) resetSort();
+  if(n===5) initQuiz();
+}
+function nextSlide(){if(cur<TOTAL-1)goSlide(cur+1);}
+function prevSlide(){if(cur>0)goSlide(cur-1);}
+
+function updateNav(){
+  document.getElementById('prog-label').textContent=(cur+1)+' / '+TOTAL;
+  document.getElementById('slide-hint').textContent='Slide '+(cur+1)+' dari '+TOTAL+' — '+SLIDE_NAMES[cur];
+  const dots=document.getElementById('prog-dots');
+  dots.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i===cur?' active':i<cur?' done':'');
+    dots.appendChild(d);
+  }
+}
+updateNav();
+
+/* ── BUBBLE SORT ── */
+const BASE=[64,34,25,12,22,11,90];
+let arr,si,sj,sDone,sorted,cmp,swaps,autoT;
+
+function resetSort(){
+  clearTimeout(autoT);
+  arr=[...BASE];si=0;sj=0;sDone=false;sorted=new Set();cmp=0;swaps=0;
+  document.getElementById('btn-step').disabled=false;
+  document.getElementById('btn-auto').disabled=false;
+  document.getElementById('sort-info').textContent='Tekan Langkah untuk mulai.';
+  updateCounts();
+  renderBars(-1,-1);
+}
+
+function updateCounts(){
+  document.getElementById('cmp-count').textContent=cmp;
+  document.getElementById('swap-count').textContent=swaps;
+  document.getElementById('pass-count').textContent=si;
+}
+
+function renderBars(a,b){
+  const max=Math.max(...arr);
+  const el=document.getElementById('bars');
+  el.innerHTML=arr.map((v,i)=>{
+    let bg='#AFA9EC';
+    if(sorted.has(i))bg='#5DCAA5';
+    else if(i===a||i===b)bg='#EF9F27';
+    const h=Math.round(v/max*96);
+    return'<div class="bar"><div class="bar-fill" style="height:'+h+'px;background:'+bg+'"></div><div class="bar-lbl">'+v+'</div></div>';
+  }).join('');
+}
+
+function stepSort(){
+  if(sDone)return;
+  const n=arr.length;
+  if(sj>=n-si-1){
+    sorted.add(n-si-1);si++;sj=0;
+    if(si>=n-1){sorted.add(0);sDone=true;renderBars(-1,-1);document.getElementById('sort-info').textContent='Selesai! Array terurut.';document.getElementById('btn-step').disabled=true;updateCounts();return;}
+  }
+  const j=sj;cmp++;
+  renderBars(j,j+1);
+  if(arr[j]>arr[j+1]){
+    [arr[j],arr[j+1]]=[arr[j+1],arr[j]];swaps++;
+    document.getElementById('sort-info').innerHTML='Pass '+(si+1)+': Bandingkan <b>'+arr[j+1]+'</b> &amp; <b>'+arr[j]+'</b> → ditukar';
+  }else{
+    document.getElementById('sort-info').innerHTML='Pass '+(si+1)+': Bandingkan <b>'+arr[j]+'</b> &amp; <b>'+arr[j+1]+'</b> → tidak ditukar';
+  }
+  sj++;updateCounts();
+}
+
+function autoSort(){
+  document.getElementById('btn-auto').disabled=true;
+  function run(){if(!sDone){stepSort();autoT=setTimeout(run,500);}}
+  run();
+}
+
+/* ── QUIZ ── */
+const QS=[
+  {q:'Manakah yang BUKAN ciri algoritma yang baik?',opts:['Terbatas (finite)','Definitif (tidak ambigu)','Harus menggunakan Python','Memiliki output'],ans:2,exp:'Algoritma bisa ditulis dalam bahasa apa pun. Python hanya salah satu cara implementasi.'},
+  {q:'Simbol belah ketupat (diamond) dalam flowchart digunakan untuk?',opts:['Proses / perhitungan','Input dan output','Keputusan / percabangan','Mulai dan selesai'],ans:2,exp:'Belah ketupat digunakan khusus untuk struktur keputusan (if/else), bukan proses atau I/O.'},
+  {q:'Output dari kode berikut?\ntotal=0\nfor i in range(1,5):\n  total+=i\nprint(total)',opts:['4','5','10','15'],ans:2,exp:'range(1,5) menghasilkan 1,2,3,4. Total = 1+2+3+4 = 10.'},
+  {q:'Pada Bubble Sort, setelah satu pass penuh, apa yang terjadi?',opts:['Array sudah terurut sepenuhnya','Elemen terkecil ke posisi pertama','Elemen terbesar ke posisi terakhir','Tidak ada perubahan urutan'],ans:2,exp:'Setiap pass membuat elemen terbesar "menggelembung" ke posisi akhir yang belum terurut.'},
+  {q:'Kompleksitas waktu terburuk Bubble Sort adalah?',opts:['O(1)','O(n)','O(n log n)','O(n²)'],ans:3,exp:'Bubble Sort memerlukan n×(n-1)/2 perbandingan dalam kasus terburuk, sehingga O(n²).'},
+];
+
+let qi=0,score=0,answered=[];
+
+function initQuiz(){qi=0;score=0;answered=[];renderQ();renderScoreBoard();}
+
+function renderQ(){
+  if(qi>=QS.length){showResult();return;}
+  const q=QS[qi];
+  document.getElementById('q-label').textContent='Soal '+(qi+1)+' / '+QS.length;
+  document.getElementById('q-bar').style.width=((qi+1)/QS.length*100)+'%';
+  document.getElementById('quiz-area').innerHTML=
+    '<div class="quiz-q" style="white-space:pre-line">'+q.q+'</div>'+
+    '<div class="quiz-opts">'+
+    q.opts.map((o,i)=>'<button class="quiz-opt" onclick="answer('+i+')">'+String.fromCharCode(65+i)+'. '+o+'</button>').join('')+
+    '</div><div class="quiz-fb" id="qfb"></div>';
+}
+
+function answer(i){
+  const q=QS[qi];
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct');
+  const correct=i===q.ans;
+  if(!correct)document.querySelectorAll('.quiz-opt')[i].classList.add('wrong');
+  else score++;
+  answered.push({q:qi,correct});
+  document.getElementById('q-score').textContent=score+' poin';
+  document.getElementById('qfb').innerHTML=
+    (correct?'<span style="color:var(--teal-d)">✓ Benar! </span>':'<span style="color:var(--coral-d)">✗ Kurang tepat. </span>')+
+    '<span style="font-weight:400;color:var(--text2)">'+q.exp+'</span>';
+  renderScoreBoard();
+  setTimeout(()=>{qi++;renderQ();},2400);
+}
+
+function renderScoreBoard(){
+  const el=document.getElementById('score-board');
+  el.innerHTML=QS.map((_,i)=>{
+    const a=answered.find(x=>x.q===i);
+    const bg=!a?'var(--bg2)':a.correct?'var(--teal-l)':'var(--coral-l)';
+    const tc=!a?'var(--text3)':a.correct?'var(--teal-d)':'var(--coral-d)';
+    const icon=!a?'○':a.correct?'✓':'✗';
+    return'<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;background:'+bg+'"><span style="font-size:13px;color:'+tc+';font-weight:700">'+icon+'</span><span style="font-size:12px;color:var(--text2)">Soal '+(i+1)+'</span></div>';
+  }).join('');
+}
+
+function showResult(){
+  const pct=Math.round(score/QS.length*100);
+  const grade=pct>=80?'Sangat Baik':pct>=60?'Baik':'Perlu Latihan';
+  document.getElementById('quiz-area').innerHTML=
+    '<div style="text-align:center;padding:8px 0">'+
+    '<div style="font-size:36px;font-weight:800;color:var(--purple)">'+score+'/'+QS.length+'</div>'+
+    '<div style="font-size:14px;color:var(--text2);margin:4px 0 12px">'+pct+'% — '+grade+'</div>'+
+    '<button onclick="initQuiz()" style="padding:8px 20px;border-radius:8px;border:1px solid var(--purple);background:var(--purple-l);color:var(--purple-d);cursor:pointer;font-size:13px;font-family:inherit;font-weight:600">↺ Ulangi Kuis</button>'+
+    '</div>';
+}
+
+resetSort();
+initQuiz();
+</script>
+</body>
+</html>
